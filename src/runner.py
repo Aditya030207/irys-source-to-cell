@@ -14,6 +14,7 @@ from .ingestion import discover_documents
 from .providers.gemini import GeminiCaller
 from .swarm import run_swarm
 from .swarm.models import Task
+from .swarm.workbook_cells import verify_workbook
 from .swarm.survival_trace import (
     extract_artifact_texts,
     finalize_survival_trace,
@@ -31,6 +32,7 @@ class RunResult:
     wall_clock_seconds: float = 0.0
     deliverable_files: list[str] = field(default_factory=list)
     error: str | None = None
+    workbook_cell_checks: list[dict] = field(default_factory=list)
 
 
 _GENERATION_METADATA_BLOCKLIST = frozenset({
@@ -131,11 +133,28 @@ def run_single_task(task_dir: Path, output_dir: Path, *,
     except Exception as e:
         return RunResult(task_id=task_id, error=f"swarm error: {e}")
 
+    writer_traces = {}
     deliverable_files = _write_deliverables(
-        deliverable, deliverables_for_task, output_subdir,
+        deliverable, deliverables_for_task, output_subdir, writer_traces=writer_traces,
     )
     artifact_texts = extract_artifact_texts(output_subdir, deliverable_files)
     finalize_survival_trace(out_dir, artifact_texts)
+
+    workbook_checks = [
+        verify_workbook(output_subdir / filename, documents)
+        for filename in deliverable_files if Path(filename).suffix.lower() == ".xlsx"
+    ]
+    trace_path = out_dir / "swarm" / "workbook_cell_trace.json"
+    if workbook_checks or trace_path.exists():
+        trace_path.parent.mkdir(exist_ok=True)
+        trace_path.write_text(json.dumps(workbook_checks, indent=2), encoding="utf-8")
+    if writer_traces or (trace_path.parent / "workbook_lineage.json").exists():
+        from .workbook_review import write_lineage
+        write_lineage(trace_path.parent, output_subdir, writer_traces, getattr(blackboard, "entries", []))
+    workbook_summaries = [
+        {key: report[key] for key in ("workbook", "status", "checks", "counts")}
+        for report in workbook_checks
+    ]
 
     wall_clock = time.time() - t0
     tokens = blackboard.total_tokens_used
@@ -209,6 +228,8 @@ def run_single_task(task_dir: Path, output_dir: Path, *,
         "wall_clock_seconds": wall_clock,
         "deliverable_files": deliverable_files,
     }
+    if workbook_summaries:
+        status["workbook_cell_checks"] = workbook_summaries
     (out_dir / "status.json").write_text(
         json.dumps(status, indent=2), encoding="utf-8",
     )
@@ -218,11 +239,12 @@ def run_single_task(task_dir: Path, output_dir: Path, *,
         tokens_used=tokens,
         wall_clock_seconds=wall_clock,
         deliverable_files=deliverable_files,
+        workbook_cell_checks=workbook_summaries,
     )
 
 
 def _write_deliverables(deliverable: str | dict[str, str], deliverables_map: dict,
-                        output_dir: Path) -> list[str]:
+                        output_dir: Path, *, writer_traces=None) -> list[str]:
     files_written = []
 
     if deliverables_map:
@@ -233,7 +255,8 @@ def _write_deliverables(deliverable: str | dict[str, str], deliverables_map: dic
             if suffix == ".docx":
                 _write_docx(path, content)
             elif suffix == ".xlsx":
-                _write_xlsx(path, content)
+                _write_xlsx(path, content, trace=writer_traces.setdefault(filename, {})
+                            if writer_traces is not None else None)
             else:
                 path.write_text(content, encoding="utf-8")
             files_written.append(filename)
@@ -299,7 +322,7 @@ def _write_docx(path: Path, text: str) -> None:
     doc.save(str(path))
 
 
-def _write_xlsx(path: Path, text: str) -> None:
+def _write_xlsx(path: Path, text: str, *, trace=None) -> None:
     import openpyxl
 
     wb = openpyxl.Workbook()
@@ -319,8 +342,10 @@ def _write_xlsx(path: Path, text: str) -> None:
             return ws
         return wb.create_sheet(title)
 
+    from openpyxl.utils import get_column_letter
+    row_numbers = {}
     current = ws
-    for line in text.split("\n"):
+    for number, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
         if not stripped:
             continue
@@ -332,8 +357,22 @@ def _write_xlsx(path: Path, text: str) -> None:
             continue
         if "|" in stripped and stripped.count("|") >= 2:
             cells = [cell.strip() for cell in stripped.strip("|").split("|")]
-            current.append(cells)
         else:
-            current.append([stripped])
+            cells = [stripped]
+        refs = []
+        for i, value in enumerate(cells):
+            marker = re.search(r"\s*\[\[irys:(e\d+(?:,e\d+)*)\]\]$", value)
+            refs.append(marker[1].split(",") if marker else [])
+            if marker:
+                cells[i] = value[:marker.start()]
+        current.append(cells)
+        if trace is not None:
+            sheet_trace = trace.setdefault(current.title, {})
+            row = row_numbers.get(current.title, 0) + 1
+            row_numbers[current.title] = row
+            for col, (value, ids) in enumerate(zip(cells, refs), 1):
+                sheet_trace[f"{get_column_letter(col)}{row}"] = dict(
+                    input_line=number, writer_value=value, entry_ids=ids)
+
 
     wb.save(str(path))

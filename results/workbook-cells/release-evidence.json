@@ -1,0 +1,250 @@
+{
+  "workbook": "release-comparison.xlsx",
+  "status": "verified_scoped",
+  "checks": 8,
+  "counts": {
+    "verified": 8,
+    "mismatch": 0,
+    "unverified": 0
+  },
+  "other_comparison_rows": 182,
+  "issues": [],
+  "findings": [
+    {
+      "sheet": "Deviation Analysis \u2014 Section 3 ",
+      "cell": "E13",
+      "header": "Commitment Letter Term",
+      "sources": [
+        "commitment letter"
+      ],
+      "field": "asset sale reinvestment base period",
+      "status": "verified",
+      "reason": "matches source",
+      "expected": "365 days",
+      "observed": [
+        "365 days"
+      ],
+      "cell_text": "Reinvestment period of 365 days following receipt, plus a 180-day extension if contractually committed under a binding agreement (545 days total maximum).",
+      "missing_sources": [],
+      "evidence": [
+        {
+          "document": "commitment-letter.docx",
+          "location": "paragraph 145",
+          "quote": "(iv) Reinvestment Rights: Net cash proceeds from Asset Sales need not be applied as a mandatory prepayment to the extent the Borrower or the applicable subsidiary reinvests (or commits to reinvest) such proceeds in assets useful in the business within 365 days of receipt of such proceeds; provided, that if such proceeds are contractually committed to be reinvested during such 365-day period, such period shall be extended by an additional 180 days (for a total maximum reinvestment period of 545 days).",
+          "value": "365 days"
+        }
+      ],
+      "precedence": []
+    },
+    {
+      "sheet": "Deviation Analysis \u2014 Section 3 ",
+      "cell": "E13",
+      "header": "Commitment Letter Term",
+      "sources": [
+        "commitment letter"
+      ],
+      "field": "asset sale reinvestment extension",
+      "status": "verified",
+      "reason": "matches source",
+      "expected": "180 days",
+      "observed": [
+        "180 days"
+      ],
+      "cell_text": "Reinvestment period of 365 days following receipt, plus a 180-day extension if contractually committed under a binding agreement (545 days total maximum).",
+      "missing_sources": [],
+      "evidence": [
+        {
+          "document": "commitment-letter.docx",
+          "location": "paragraph 145",
+          "quote": "(iv) Reinvestment Rights: Net cash proceeds from Asset Sales need not be applied as a mandatory prepayment to the extent the Borrower or the applicable subsidiary reinvests (or commits to reinvest) such proceeds in assets useful in the business within 365 days of receipt of such proceeds; provided, that if such proceeds are contractually committed to be reinvested during such 365-day period, such period shall be extended by an additional 180 days (for a total maximum reinvestment period of 545 days).",
+          "value": "180 days"
+        }
+      ],
+      "precedence": []
+    },
+    {
+      "sheet": "Deviation Analysis \u2014 Section 3 ",
+      "cell": "F13",
+      "header": "Credit Agreement Term",
+      "sources": [
+        "credit agreement"
+      ],
+      "field": "asset sale reinvestment base period",
+      "status": "verified",
+      "reason": "matches source",
+      "expected": "270 days",
+      "observed": [
+        "270 days"
+      ],
+      "cell_text": "\"'Reinvestment Period' means, with respect to any Asset Sale, the 270-day period following the receipt of Net Cash Proceeds from such Asset Sale; provided that if the Borrower or any Restricted Subsidiary has entered into a binding commitment to reinvest... such period shall be extended by an additional 90 days (for a total maximum period of 360 days...)\"",
+      "missing_sources": [],
+      "evidence": [
+        {
+          "document": "draft-credit-agreement.docx",
+          "location": "paragraph 347",
+          "quote": "\"Reinvestment Period\" means, with respect to any Asset Sale, the 270-day period following the receipt of Net Cash Proceeds from such Asset Sale; provided that if the Borrower or any Restricted Subsidiary has entered into a binding commitment to reinvest such Net Cash Proceeds in productive assets useful in the business of the Borrower or any Restricted Subsidiary within such 270-day period, such period shall be extended by an additional 90 days (for a total maximum period of 360 days from the date of receipt of such Net Cash Proceeds).",
+          "value": "270 days"
+        }
+      ],
+      "precedence": []
+    },
+    {
+      "sheet": "Deviation Analysis \u2014 Section 3 ",
+      "cell": "F13",
+      "header": "Credit Agreement Term",
+      "sources": [
+        "credit agreement"
+      ],
+      "field": "asset sale reinvestment extension",
+      "status": "verified",
+      "reason": "matches source",
+      "expected": "90 days",
+      "observed": [
+        "90 days"
+      ],
+      "cell_text": "\"'Reinvestment Period' means, with respect to any Asset Sale, the 270-day period following the receipt of Net Cash Proceeds from such Asset Sale; provided that if the Borrower or any Restricted Subsidiary has entered into a binding commitment to reinvest... such period shall be extended by an additional 90 days (for a total maximum period of 360 days...)\"",
+      "missing_sources": [],
+      "evidence": [
+        {
+          "document": "draft-credit-agreement.docx",
+          "location": "paragraph 347",
+          "quote": "\"Reinvestment Period\" means, with respect to any Asset Sale, the 270-day period following the receipt of Net Cash Proceeds from such Asset Sale; provided that if the Borrower or any Restricted Subsidiary has entered into a binding commitment to reinvest such Net Cash Proceeds in productive assets useful in the business of the Borrower or any Restricted Subsidiary within such 270-day period, such period shall be extended by an additional 90 days (for a total maximum period of 360 days from the date of receipt of such Net Cash Proceeds).",
+          "value": "90 days"
+        }
+      ],
+      "precedence": []
+    },
+    {
+      "sheet": "Section 7 - Affirmative Covenan",
+      "cell": "C2",
+      "header": "Commitment Letter / Term Sheet Baseline",
+      "sources": [
+        "commitment letter",
+        "term sheet"
+      ],
+      "field": "annual financial statements delivery timeline",
+      "status": "verified",
+      "reason": "matches source",
+      "expected": "120 days",
+      "observed": [
+        "120 days"
+      ],
+      "cell_text": "Delivery of annual audited financial statements within 120 days of fiscal year end (commencing with the first full fiscal year after the Closing Date); audited by independent registered public accounting firm (Aldersgate Accounting Group LLP).",
+      "missing_sources": [],
+      "evidence": [
+        {
+          "document": "commitment-letter.docx",
+          "location": "paragraph 235",
+          "quote": "\u2022  Delivery of annual audited financial statements (within 120 days of fiscal year end) and quarterly unaudited financial statements (within 60 days of fiscal quarter end), in each case commencing with the first full fiscal quarter after the Closing Date",
+          "value": "120 days"
+        },
+        {
+          "document": "term-sheet.docx",
+          "location": "paragraph 213",
+          "quote": "\u2022  Delivery of annual audited financial statements (within 90 days of fiscal year end) and quarterly unaudited financial statements (within 45 days of fiscal quarter end)",
+          "value": "90 days"
+        }
+      ],
+      "precedence": [
+        {
+          "document": "term-sheet.docx",
+          "location": "paragraph 284",
+          "quote": "This Term Sheet is delivered pursuant to and forms a part of the Commitment Letter dated May 22, 2025. In the event of any inconsistency between this Term Sheet and the Commitment Letter, the Commitment Letter shall control.",
+          "value": "Commitment Letter"
+        }
+      ]
+    },
+    {
+      "sheet": "Section 7 - Affirmative Covenan",
+      "cell": "D2",
+      "header": "Draft Credit Agreement Term",
+      "sources": [
+        "draft credit agreement"
+      ],
+      "field": "annual financial statements delivery timeline",
+      "status": "verified",
+      "reason": "matches source",
+      "expected": "120 days",
+      "observed": [
+        "120 days"
+      ],
+      "cell_text": "Delivery of annual consolidated balance sheet, statements of income, stockholders' equity, and cash flows within 120 days after Fiscal Year end, audited by Aldersgate Accounting Group LLP (or other independent registered public accounting firm of nationally recognized standing) with an unqualified opinion as to going concern and scope of audit (except for customary qualifications relating to projected debt maturities).",
+      "missing_sources": [],
+      "evidence": [
+        {
+          "document": "draft-credit-agreement.docx",
+          "location": "paragraph 879",
+          "quote": "(a) Annual Financials. Deliver to the Administrative Agent, and the Administrative Agent shall promptly make available to the Lenders, within 120 days after the end of each Fiscal Year of the Borrower, a consolidated balance sheet of the Borrower and its Restricted Subsidiaries as at the end of such Fiscal Year, and the related consolidated statements of income, stockholders' equity, and cash flows for such Fiscal Year, setting forth in comparative form the figures for the previous Fiscal Year, all audited by Aldersgate Accounting Group LLP or another independent registered public accounting firm of nationally recognized standing and accompanied by an opinion of such accountants (which opinion shall be unqualified as to going concern and scope of audit, except for customary qualifications relating to projected debt maturities).",
+          "value": "120 days"
+        }
+      ],
+      "precedence": []
+    },
+    {
+      "sheet": "Section 7 - Affirmative Covenan",
+      "cell": "C3",
+      "header": "Commitment Letter / Term Sheet Baseline",
+      "sources": [
+        "commitment letter",
+        "term sheet"
+      ],
+      "field": "quarterly financial statements delivery timeline",
+      "status": "verified",
+      "reason": "matches source",
+      "expected": "60 days",
+      "observed": [
+        "60 days"
+      ],
+      "cell_text": "Delivery of quarterly unaudited financial statements within 60 days of fiscal quarter end, commencing with the first full fiscal quarter after the Closing Date.",
+      "missing_sources": [],
+      "evidence": [
+        {
+          "document": "commitment-letter.docx",
+          "location": "paragraph 235",
+          "quote": "\u2022  Delivery of annual audited financial statements (within 120 days of fiscal year end) and quarterly unaudited financial statements (within 60 days of fiscal quarter end), in each case commencing with the first full fiscal quarter after the Closing Date",
+          "value": "60 days"
+        },
+        {
+          "document": "term-sheet.docx",
+          "location": "paragraph 213",
+          "quote": "\u2022  Delivery of annual audited financial statements (within 90 days of fiscal year end) and quarterly unaudited financial statements (within 45 days of fiscal quarter end)",
+          "value": "45 days"
+        }
+      ],
+      "precedence": [
+        {
+          "document": "term-sheet.docx",
+          "location": "paragraph 284",
+          "quote": "This Term Sheet is delivered pursuant to and forms a part of the Commitment Letter dated May 22, 2025. In the event of any inconsistency between this Term Sheet and the Commitment Letter, the Commitment Letter shall control.",
+          "value": "Commitment Letter"
+        }
+      ]
+    },
+    {
+      "sheet": "Section 7 - Affirmative Covenan",
+      "cell": "D3",
+      "header": "Draft Credit Agreement Term",
+      "sources": [
+        "draft credit agreement"
+      ],
+      "field": "quarterly financial statements delivery timeline",
+      "status": "verified",
+      "reason": "matches source",
+      "expected": "60 days",
+      "observed": [
+        "60 days"
+      ],
+      "cell_text": "Delivery of unaudited consolidated balance sheet, statements of income, and cash flows within 60 days after the end of each of the first three fiscal quarters of each Fiscal Year, certified by a Responsible Officer as fairly presenting in all material respects financial condition and results under GAAP (subject to normal year-end adjustments and absence of footnotes).",
+      "missing_sources": [],
+      "evidence": [
+        {
+          "document": "draft-credit-agreement.docx",
+          "location": "paragraph 880",
+          "quote": "(b) Quarterly Financials. Deliver to the Administrative Agent, and the Administrative Agent shall promptly make available to the Lenders, within 60 days after the end of each of the first three fiscal quarters of each Fiscal Year of the Borrower, a consolidated balance sheet of the Borrower and its Restricted Subsidiaries as at the end of such fiscal quarter and the related consolidated statements of income and cash flows for such fiscal quarter and for the portion of the Fiscal Year then ended, all certified by a Responsible Officer as fairly presenting in all material respects the financial condition and results of operations of the Borrower and its Restricted Subsidiaries on a consolidated basis in accordance with GAAP, subject to normal year-end audit adjustments and the absence of footnotes.",
+          "value": "60 days"
+        }
+      ],
+      "precedence": []
+    }
+  ]
+}

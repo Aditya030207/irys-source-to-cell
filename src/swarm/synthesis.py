@@ -1229,6 +1229,8 @@ def _file_format_guidance(filename: str) -> str:
         return (
             "Produce workbook-ready text. Use '# Sheet: Sheet Name' before each "
             "sheet and Markdown pipe tables for rows and columns. Keep cells concise. "
+            "When a cell uses a numbered blackboard entry, append [[irys:e123]] using its actual ref ID. "
+            "For multiple entries use [[irys:e1,e2]]. Omit the marker if no entry applies. "
             "Do not paste a narrative memo into the workbook."
         )
     if "redline" in lower or "markup" in lower or "rider" in lower:

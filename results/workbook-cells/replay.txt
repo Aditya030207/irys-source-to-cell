@@ -1,0 +1,52 @@
+Published example
+deviation-report.xlsx  verified_scoped
+4 verified, 0 mismatched, 0 unverified. 16 other comparison rows outside scope.
+verified   Deviation Register!D3  asset sale reinvestment base period  [Term Sheet / Commitment Letter]  expected 365 days, observed 365 days
+           term-sheet.docx, paragraph 88  365 days
+           commitment-letter.docx, paragraph 145  365 days
+verified   Deviation Register!E3  asset sale reinvestment base period  [Draft Credit Agreement]  expected 270 days, observed 270 days
+           draft-credit-agreement.docx, paragraph 347  270 days
+verified   Deviation Register!D4  asset sale reinvestment extension  [Term Sheet / Commitment Letter]  expected 180 days, observed 180 days
+           term-sheet.docx, paragraph 88  180 days
+           commitment-letter.docx, paragraph 145  180 days
+verified   Deviation Register!E4  asset sale reinvestment extension  [Draft Credit Agreement]  expected 90 days, observed 90 days
+           draft-credit-agreement.docx, paragraph 347  90 days
+
+Deliberately swapped copy
+Upstream placement found 4/4 terms.
+deviation-report.xlsx  mismatch
+0 verified, 4 mismatched, 0 unverified. 16 other comparison rows outside scope.
+mismatch   Deviation Register!D3  asset sale reinvestment base period  [Term Sheet / Commitment Letter]  expected 365 days, observed 270 days
+           term-sheet.docx, paragraph 88  365 days
+           commitment-letter.docx, paragraph 145  365 days
+mismatch   Deviation Register!E3  asset sale reinvestment base period  [Draft Credit Agreement]  expected 270 days, observed 365 days
+           draft-credit-agreement.docx, paragraph 347  270 days
+mismatch   Deviation Register!D4  asset sale reinvestment extension  [Term Sheet / Commitment Letter]  expected 180 days, observed 90 days
+           term-sheet.docx, paragraph 88  180 days
+           commitment-letter.docx, paragraph 145  180 days
+mismatch   Deviation Register!E4  asset sale reinvestment extension  [Draft Credit Agreement]  expected 90 days, observed 180 days
+           draft-credit-agreement.docx, paragraph 347  90 days
+
+Untouched release workbook with conflicting source deadlines
+release-comparison.xlsx  verified_scoped
+8 verified, 0 mismatched, 0 unverified. 182 other comparison rows outside scope.
+verified   Deviation Analysis — Section 3 !E13  asset sale reinvestment base period  [Commitment Letter Term]  expected 365 days, observed 365 days
+           commitment-letter.docx, paragraph 145  365 days
+verified   Deviation Analysis — Section 3 !E13  asset sale reinvestment extension  [Commitment Letter Term]  expected 180 days, observed 180 days
+           commitment-letter.docx, paragraph 145  180 days
+verified   Deviation Analysis — Section 3 !F13  asset sale reinvestment base period  [Credit Agreement Term]  expected 270 days, observed 270 days
+           draft-credit-agreement.docx, paragraph 347  270 days
+verified   Deviation Analysis — Section 3 !F13  asset sale reinvestment extension  [Credit Agreement Term]  expected 90 days, observed 90 days
+           draft-credit-agreement.docx, paragraph 347  90 days
+verified   Section 7 - Affirmative Covenan!C2  annual financial statements delivery timeline  [Commitment Letter / Term Sheet Baseline]  expected 120 days, observed 120 days
+           commitment-letter.docx, paragraph 235  120 days
+           term-sheet.docx, paragraph 213  90 days
+           Precedence from term-sheet.docx, paragraph 284  Commitment Letter controls
+verified   Section 7 - Affirmative Covenan!D2  annual financial statements delivery timeline  [Draft Credit Agreement Term]  expected 120 days, observed 120 days
+           draft-credit-agreement.docx, paragraph 879  120 days
+verified   Section 7 - Affirmative Covenan!C3  quarterly financial statements delivery timeline  [Commitment Letter / Term Sheet Baseline]  expected 60 days, observed 60 days
+           commitment-letter.docx, paragraph 235  60 days
+           term-sheet.docx, paragraph 213  45 days
+           Precedence from term-sheet.docx, paragraph 284  Commitment Letter controls
+verified   Section 7 - Affirmative Covenan!D3  quarterly financial statements delivery timeline  [Draft Credit Agreement Term]  expected 60 days, observed 60 days
+           draft-credit-agreement.docx, paragraph 880  60 days

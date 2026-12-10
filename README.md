@@ -2,6 +2,8 @@
 
 **The #1 all-pass rate on [Harvey LAB](https://github.com/harveyai/harvey-labs). No fine-tuning — just Gemini 3.7 Flash (no thinking) and a coordination architecture that makes cheap models outperform expensive ones.**
 
+Try the [offline source-to-cell verifier demo](demo/workbook-cells/README.md) to trace a reported contract duration to its original document and detect swapped comparison cells. The demo also repairs a published lease citation, rechecks prior reviews and replays both failures offline.
+
 ## At a glance
 
 ### Harvey Legal Agent Benchmark — 2,010 tasks, 27 practice areas

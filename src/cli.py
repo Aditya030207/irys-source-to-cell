@@ -61,6 +61,15 @@ def main():
     ask_p.add_argument("--verbose", "-v", action="store_true",
                        help="Show progress details")
 
+    verify_p = sub.add_parser("verify-workbook", help="Check workbook duration claims against source documents")
+    verify_p.add_argument("workbook", type=Path)
+    verify_p.add_argument("--docs", type=Path, required=True, help="Directory containing original source documents")
+    verify_p.add_argument("--json", action="store_true", help="Print all findings and source excerpts as JSON")
+
+    verify_p.add_argument("--reference", help="Source filename for section-heading checks")
+    from . import workbook_review
+    workbook_review.add_commands(sub)
+
     # Single task
     run_p = sub.add_parser("run", help="Run a single task from a task directory")
     run_p.add_argument("task_dir", type=Path, help="Path to task directory")
@@ -139,6 +148,20 @@ def main():
 
     if args.command == "ask":
         _cmd_ask(args)
+    elif args.command == "review-workbook":
+        sys.exit(workbook_review.main(args))
+    elif args.command == "verify-workbook":
+        from .ingestion import ingest_directory
+        from .swarm.workbook_cells import verify_workbook, format_report
+
+        if not args.docs.is_dir():
+            parser.error("--docs must be a directory containing source documents")
+        try:
+            report = verify_workbook(args.workbook, ingest_directory(args.docs, lazy=True), reference=args.reference)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(json.dumps(report, indent=2) if args.json else format_report(report))
+        sys.exit({"verified_scoped": 0, "mismatch": 1, "unverified": 2}[report["status"]])
     elif args.command == "run":
         _cmd_run(args)
     elif args.command == "batch":
@@ -300,6 +323,10 @@ def _cmd_run(args):
     print(f"OK: {result.task_id} ({result.tokens_used} tokens, "
           f"{result.wall_clock_seconds:.1f}s)")
     print(f"Files: {', '.join(result.deliverable_files)}")
+    for report in result.workbook_cell_checks:
+        print(f"Workbook check: {report['workbook']}  {report['status']}  ({report['checks']} claims)")
+    if result.workbook_cell_checks:
+        print(args.output / result.task_id / "swarm" / "workbook_cell_trace.json")
 
 
 def _cmd_batch(args):
