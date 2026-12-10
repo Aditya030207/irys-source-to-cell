@@ -69,6 +69,8 @@ def main():
     verify_p.add_argument("--reference", help="Source filename for section-heading checks")
     from . import workbook_review
     workbook_review.add_commands(sub)
+    from . import workbook_audit
+    workbook_audit.add_command(sub)
 
     # Single task
     run_p = sub.add_parser("run", help="Run a single task from a task directory")
@@ -150,6 +152,8 @@ def main():
         _cmd_ask(args)
     elif args.command == "review-workbook":
         sys.exit(workbook_review.main(args))
+    elif args.command == "audit-workbook":
+        sys.exit(workbook_audit.main(args))
     elif args.command == "verify-workbook":
         from .ingestion import ingest_directory
         from .swarm.workbook_cells import verify_workbook, format_report

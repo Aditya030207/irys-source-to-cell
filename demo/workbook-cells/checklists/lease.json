@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "requirements": [
+    {
+      "id": "lease-ti-allowance-section-6-1",
+      "sheet": "TI Allowance & Buildout Model",
+      "row": {"column": "Metric / Cost Component", "equals": "Landlord TI Allowance (Gross)"},
+      "fields": {
+        "Rate ($/RSF)": {"type": "usd", "equals": 165},
+        "Total Amount ($)": {"type": "usd", "equals": 6352500}
+      }
+    },
+    {
+      "id": "lease-construction-management-rate-section-6-4",
+      "sheet": "Market Benchmark Comparison",
+      "row": {"column": "Lease Term / Economic Provision", "equals": "Landlord Construction Mgmt Fee (%)"},
+      "fields": {
+        "Subject Lease (Landlord 2nd Draft)": {"type": "bps", "equals": 500}
+      }
+    },
+    {
+      "id": "lease-letter-of-credit-years-4-6-section-7-1-h",
+      "sheet": "LC Burn-Down Trajectory",
+      "row": {"column": "Lease Period", "equals": "Years 4–6 (01/01/2029 – 12/31/2031)"},
+      "fields": {
+        "Draft Lease LC Requirement ($)": {"type": "usd", "equals": 1771000}
+      }
+    }
+  ]
+}

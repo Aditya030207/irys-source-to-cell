@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "requirements": [
+    {
+      "id": "C-001-rate-comparison",
+      "sheet": "Section 2 - Pricing & Fees",
+      "row": {
+        "column": "Provision Category & Sub-Item",
+        "equals": "Term Loan B — SOFR Margin"
+      },
+      "fields": {
+        "Commitment Letter / Term Sheet Term & Citation": {
+          "type": "bps",
+          "equals": 400
+        },
+        "Draft Credit Agreement Term & Citation": {
+          "type": "bps",
+          "equals": 425
+        }
+      }
+    },
+    {
+      "id": "C-010-rp-basket",
+      "sheet": "Negative Covenants & Baskets",
+      "row": {
+        "column": "Provision Category / Line Item",
+        "equals": "Restricted Payments — Leverage-Based Unlimited Basket"
+      },
+      "fields": {
+        "Commitment Letter & Term Sheet Terms (Exact Extract & Citation)": {
+          "type": "multiple",
+          "equals": 4.5,
+          "contains": [
+            "Unlimited Restricted Payments",
+            "pro forma",
+            "Total Net Leverage Ratio"
+          ],
+          "operator": "<="
+        },
+        "Draft Credit Agreement Terms (Exact Extract & Citation)": {
+          "type": "text",
+          "contains": [
+            "omitted",
+            "no leverage-based carve-out for unlimited Restricted Payments"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C-011-incremental-amount",
+      "sheet": "Section 4 - Incremental Facilit",
+      "row": {
+        "column": "Provision Category / Parameter",
+        "equals": "Incremental — Free-and-Clear Amount (Fixed $)"
+      },
+      "fields": {
+        "Commitment Letter / Term Sheet Term (Exact Text / Citation)": {
+          "type": "usd",
+          "equals": 75000000
+        },
+        "Draft Credit Agreement Term (Exact Text / Citation)": {
+          "type": "usd",
+          "equals": 50000000
+        }
+      }
+    },
+    {
+      "id": "C-012-incremental-ebitda",
+      "sheet": "Section 4 - Incremental Facilit",
+      "row": {
+        "column": "Provision Category / Parameter",
+        "equals": "Incremental — Free-and-Clear Amount (% of EBITDA)"
+      },
+      "fields": {
+        "Commitment Letter / Term Sheet Term (Exact Text / Citation)": {
+          "type": "bps",
+          "equals": 7500,
+          "suffix": "of Consolidated EBITDA"
+        },
+        "Draft Credit Agreement Term (Exact Text / Citation)": {
+          "type": "bps",
+          "equals": 5000,
+          "suffix": "of Consolidated EBITDA"
+        }
+      }
+    },
+    {
+      "id": "C-022-incremental-revolver",
+      "sheet": "Section 4 - Incremental Facilit",
+      "row": {
+        "column": "Provision Category / Parameter",
+        "equals": "Incremental — Revolving Commitment Increase"
+      },
+      "fields": {
+        "Commitment Letter / Term Sheet Term (Exact Text / Citation)": {
+          "type": "text",
+          "contains": [
+            "may be incurred as incremental term loans, incremental revolving commitments"
+          ]
+        },
+        "Draft Credit Agreement Term (Exact Text / Citation)": {
+          "type": "text",
+          "contains": [
+            "contain no provisions or mechanics for incremental revolving commitments"
+          ]
+        }
+      }
+    }
+  ],
+  "dashboard": [
+    {
+      "id": "lender-favorable-total",
+      "sheet": "Summary Dashboard",
+      "header": "Lender-Favorable Deviations",
+      "header_cell": "C15",
+      "target": "C28",
+      "range": "C16:C27",
+      "label_cell": "A28",
+      "label": "TOTAL"
+    },
+    {
+      "id": "borrower-favorable-total",
+      "sheet": "Summary Dashboard",
+      "header": "Borrower-Favorable Deviations",
+      "header_cell": "D15",
+      "target": "D28",
+      "range": "D16:D27",
+      "label_cell": "A28",
+      "label": "TOTAL"
+    },
+    {
+      "id": "conforming-total",
+      "sheet": "Summary Dashboard",
+      "header": "Conforming / Market Customary",
+      "header_cell": "E15",
+      "target": "E28",
+      "range": "E16:E27",
+      "label_cell": "A28",
+      "label": "TOTAL"
+    }
+  ]
+}

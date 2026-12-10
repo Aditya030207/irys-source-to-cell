@@ -25,6 +25,48 @@ irys verify-workbook demo/workbook-cells/release-comparison.xlsx --docs demo/wor
 
 The command exits with 0 when every scoped check verifies, 1 when a source contradicts a cell, and 2 when evidence or scope is insufficient. On ordinary Irys task runs, generated XLSX files are checked immediately after writing. Review the summary in `status.json` and the evidence in `swarm/workbook_cell_trace.json`. A completed generation can contain a mismatched workbook.
 
+## Check a workbook before handoff
+
+Pass a versioned checklist to `audit-workbook` to verify required findings and summary totals. Add `--docs` to include the original source-to-cell checks. The optional HTML report opens offline and lists blocking findings first.
+
+```sh
+audit_dir=$(mktemp -d)
+irys audit-workbook demo/workbook-cells/release-comparison.xlsx \
+  --checklist demo/workbook-cells/checklists/banking-release.json \
+  --docs demo/workbook-cells/documents --html "$audit_dir/banking.html"
+```
+
+The untouched release workbook reports 0 borrower-favorable deviations in `Summary Dashboard!D28`. The configured detail rows add to 3. Cell `E28` reports 64 conforming items and its detail rows add to 61. The report shows the cells that contribute to each total. A discrepancy establishes that the two views disagree and leaves the correct classification for review.
+
+Check a finished XLSX against its companion DOCX by passing a checklist that selects specific issue rows and fields in both files.
+
+```sh
+example=examples/compare-credit-agreement-to-commitment-letter/output
+irys audit-workbook "$example/deviation-report.xlsx" \
+  --memo "$example/executive-summary.docx" \
+  --checklist demo/workbook-cells/checklists/banking-memo.json \
+  --html "$audit_dir/memo.html"
+```
+
+The selected revolver floor passages both say the draft has a 50-basis-point floor. The workbook's severity cell says Medium and the corresponding memo row says High. The margin and reinvestment checks serve as positive controls.
+
+The command exits 0 when every configured check verifies, 1 for an omission, mismatch or unresolved check, and 2 for an input or usage error. Use `--json` for CI or other tooling. The checks are read-only and require no model API. To run the regression demo in GitHub Actions, copy the [workflow template](workbook-audit.workflow.yml) into `.github/workflows/` with a GitHub credential that can update workflows.
+
+### Create a checklist
+
+- Use `version: 1` and give each rule a unique `id`. The supported groups are `requirements`, `dashboard` and `memo`.
+- A required finding names a worksheet, a row label under a named header, and the fields to check under their own headers. Heading and row label comparison ignores case, punctuation and spacing. A uniquely identifiable row can move without changing the result. Field types include literal text, basis points, USD amounts and leverage multiples. An explicit multiple can require an operator such as `<=`. A numeric qualifier can require a phrase immediately after the value. Literal wording checks use configured phrases, so model paraphrases may require a checklist update.
+- A dashboard rule names a target cell, an explicit one-column detail range, and the expected header. An optional label pins the total row. Formulas, missing cells and unclear scopes require review.
+- A memo rule pins the workbook and memo locations and verifies the selected issue labels before comparing the named fields. Supported fields include rates, amounts, durations, severity and explicit direction labels. Adding rows to the memo or moving a selected workbook memo row may require updating these locators. The report covers the selected passages and fields.
+
+### Run the regression demo
+
+```sh
+python -m scripts.demo_workbook_audit
+```
+
+The demo checks the published artifacts and makes temporary copies with a deleted banking finding, swapped banking margin roles, and a lease letter-of-credit amount copied from the wrong column. The current duration checker still passes its eight checks after the deletion. The upstream placement check still finds both margin terms after the swap. The new checks catch each error and pass the harmless row moves. For the lease control, the checklist uses three amounts and rates reviewed against landlord draft paragraphs 186, 206, 226, 553, 563 and 733. These are scoped cases across two deals. The demo measures detection of those cases.
+
 ## Review and repair the published lease
 
 Run these commands from the repository root in the installed environment. The published lease matrix cites §31.4 for Force Majeure & Rent Abatement in B16. In the landlord draft, §31.4 is Severability. Paragraph 443 names §26.1 Force Majeure and paragraph 446 supplies the rent-abatement language.

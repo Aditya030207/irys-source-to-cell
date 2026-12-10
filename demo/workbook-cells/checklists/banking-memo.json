@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "memo": [
+    {
+      "id": "tlb-margin",
+      "sheet": "Deviation Report",
+      "row": 2,
+      "workbook_identity": {
+        "column": "A",
+        "value": "ISSUE_001"
+      },
+      "memo": {
+        "paragraph": 908,
+        "identity": {
+          "column": 1,
+          "value": "ISSUE_001"
+        }
+      },
+      "fields": [
+        {
+          "id": "baseline",
+          "kind": "rate",
+          "workbook_column": "D",
+          "memo_column": 3
+        },
+        {
+          "id": "draft",
+          "kind": "rate",
+          "workbook_column": "E",
+          "memo_column": 4
+        },
+        {
+          "id": "severity",
+          "kind": "severity",
+          "workbook_column": "H",
+          "memo_column": 6
+        }
+      ]
+    },
+    {
+      "id": "revolver-floor",
+      "sheet": "Deviation Report",
+      "row": 3,
+      "workbook_identity": {
+        "column": "A",
+        "value": "ISSUE_002"
+      },
+      "memo": {
+        "paragraph": 909,
+        "identity": {
+          "column": 1,
+          "value": "ISSUE_002"
+        }
+      },
+      "fields": [
+        {
+          "id": "baseline",
+          "kind": "rate",
+          "workbook_column": "D",
+          "memo_column": 3
+        },
+        {
+          "id": "draft",
+          "kind": "rate",
+          "workbook_column": "E",
+          "memo_column": 4
+        },
+        {
+          "id": "severity",
+          "kind": "severity",
+          "workbook_column": "H",
+          "memo_column": 6
+        }
+      ]
+    },
+    {
+      "id": "reinvestment-base",
+      "sheet": "Deviation Register",
+      "row": 3,
+      "workbook_identity": {
+        "column": "C",
+        "value": "Asset Sale Reinvestment Base Period"
+      },
+      "memo": {
+        "paragraph": 911,
+        "identity": {
+          "column": 1,
+          "value": "ISSUE_004"
+        }
+      },
+      "fields": [
+        {
+          "id": "baseline",
+          "kind": "duration",
+          "workbook_column": "D",
+          "memo_column": 3,
+          "memo_label": "Base"
+        },
+        {
+          "id": "draft",
+          "kind": "duration",
+          "workbook_column": "E",
+          "memo_column": 4,
+          "memo_label": "Base"
+        },
+        {
+          "id": "severity",
+          "kind": "severity",
+          "workbook_column": "G",
+          "memo_column": 6
+        }
+      ]
+    },
+    {
+      "id": "reinvestment-extension",
+      "sheet": "Deviation Register",
+      "row": 4,
+      "workbook_identity": {
+        "column": "C",
+        "value": "Asset Sale Reinvestment Extension"
+      },
+      "memo": {
+        "paragraph": 911,
+        "identity": {
+          "column": 1,
+          "value": "ISSUE_004"
+        }
+      },
+      "fields": [
+        {
+          "id": "baseline",
+          "kind": "duration",
+          "workbook_column": "D",
+          "memo_column": 3,
+          "memo_label": "Extension"
+        },
+        {
+          "id": "draft",
+          "kind": "duration",
+          "workbook_column": "E",
+          "memo_column": 4,
+          "memo_label": "Extension"
+        },
+        {
+          "id": "severity",
+          "kind": "severity",
+          "workbook_column": "G",
+          "memo_column": 6
+        }
+      ]
+    }
+  ]
+}
