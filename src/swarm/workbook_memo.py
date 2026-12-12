@@ -11,8 +11,11 @@ from .workbook_cells import _LITERAL, _duration
 
 
 _DECIMAL = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
-_RATE = re.compile(r"(?<![\w.,])([+-]?\s*" + _DECIMAL + r")\s*(%|bps?\b|basis points?\b)", re.I)
-_RATE_RANGE = re.compile(r"\d\s*(?:%|bps)?\s*(?:[–—-]|to\b|through\b)\s*\d", re.I)
+_RATE = re.compile(
+    rf"(?<![\d.,+−-])([+−-]\s*{_DECIMAL}|(?<!\w){_DECIMAL})"
+    r"\s*(%|bps?\b|basis points?\b)", re.I,
+)
+_RATE_RANGE = re.compile(r"\d\s*(?:%|bps)?\s*(?:[−–—-]|to\b|through\b)\s*\d", re.I)
 _AMOUNT = re.compile(r"(?P<currency>USD|EUR|GBP|INR|[$€£₹])\s*(?P<number>" + _DECIMAL
                      + r")\s*(?P<scale>thousand|million|billion|[kmb])?(?![\w.])", re.I)
 _SCALES = {"": 1, "k": 1_000, "thousand": 1_000, "m": 1_000_000, "million": 1_000_000,
@@ -41,7 +44,7 @@ def _identity(value):
 
 
 def _number(text):
-    return Decimal(re.sub(r"[\s,]", "", text))
+    return Decimal(re.sub(r"[\s,]", "", text).replace("−", "-"))
 
 
 def _decimal_text(number):

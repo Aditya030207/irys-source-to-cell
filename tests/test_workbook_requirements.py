@@ -1,6 +1,7 @@
 from io import BytesIO
 
 from openpyxl import Workbook, load_workbook
+import pytest
 
 from src.swarm.workbook_requirements import check_requirements
 
@@ -54,6 +55,58 @@ def test_check_rejects_swapped_values_even_when_the_same_row_contains_both():
 
     assert result["status"] == "mismatch"
     assert [field["status"] for field in result["fields"]] == ["mismatch", "mismatch"]
+
+
+def test_check_keeps_a_minus_sign_attached_to_a_benchmark():
+    result = _check([
+        ["Provision", "Baseline", "Draft"],
+        ["Term Loan B — SOFR Margin", "SOFR+400bps", "SOFR−425bps"],
+    ])
+
+    assert result["status"] == "mismatch"
+    assert [field["normalized_values"] for field in result["fields"]] == [["400"], ["-425"]]
+
+
+@pytest.mark.parametrize("draft", ["400-425bps", "400 − 425 bps", "400 bps - 425 bps"])
+def test_check_does_not_treat_a_rate_range_as_its_negative_endpoint(draft):
+    result = _check([
+        ["Provision", "Baseline", "Draft"],
+        ["Term Loan B — SOFR Margin", "400 bps", draft],
+    ], _rules({"Draft": {"type": "bps", "equals": -425}}))
+
+    assert result["status"] == "unverified"
+
+
+@pytest.mark.parametrize("draft", ["-$50M", "− USD 50 million", "$ − 50,000,000", "($50,000,000)"])
+def test_check_does_not_approve_a_negative_usd_amount_as_positive(draft):
+    rows = [["Provision", "Draft"], ["Term Loan B — SOFR Margin", draft]]
+
+    wrong = _check(rows, _rules({"Draft": {"type": "usd", "equals": 50_000_000}}))
+    assert wrong["status"] == "mismatch"
+    assert wrong["fields"][0]["normalized_values"] == ["-50000000"]
+    right = _check(rows, _rules({"Draft": {"type": "usd", "equals": -50_000_000}}))
+    assert right["status"] == "verified"
+
+
+def test_check_distinguishes_accounting_parentheses_from_a_prose_aside():
+    rows = [["Provision", "Draft"], ["Term Loan B — SOFR Margin", "Available amount ($50M)."]]
+    result = _check(rows, _rules({"Draft": {"type": "usd", "equals": 50_000_000}}))
+    assert result["status"] == "verified"
+
+
+@pytest.mark.parametrize("draft", ["-$-50M", "($-50M)", "(-$50M)"])
+def test_check_abstains_on_two_usd_signs(draft):
+    rows = [["Provision", "Draft"], ["Term Loan B — SOFR Margin", draft]]
+    result = _check(rows, _rules({"Draft": {"type": "usd", "equals": -50_000_000}}))
+    assert result["status"] == "unverified"
+
+
+@pytest.mark.parametrize("draft", ["$75M–$50M", "$75 million to USD 50 million"])
+def test_check_abstains_on_a_range_with_two_currency_markers(draft):
+    rows = [["Provision", "Draft"], ["Term Loan B — SOFR Margin", draft]]
+    for endpoint in (50_000_000, 75_000_000):
+        result = _check(rows, _rules({"Draft": {"type": "usd", "equals": endpoint}}))
+        assert result["status"] == "unverified"
 
 
 def test_check_distinguishes_missing_row_from_duplicate_row():

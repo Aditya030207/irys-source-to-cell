@@ -3,6 +3,7 @@ from copy import deepcopy
 
 from docx import Document
 from openpyxl import Workbook, load_workbook
+import pytest
 
 from scripts.demo_workbook_cells import ORIGINAL
 from src.swarm.workbook_memo import check_memo
@@ -141,3 +142,22 @@ def test_read_only_workbook_normalizes_a_percentage_cell_and_refuses_a_formula(t
     workbook.save(path)
     formula, = inspect(path, memo, [rule])
     assert formula["status"] == "unverified"
+
+
+@pytest.mark.parametrize("written", ["SOFR − 425 bps", "SOFR−425bps", "SOFR-4.25%"])
+def test_memo_rate_preserves_a_minus_sign(tmp_path, written):
+    paths = write_case(tmp_path, ["Matter A", "10 days", "Favors Lenders", written])
+    rule = dict(id="matter-a", sheet="Register", row=2, workbook_identity=dict(column="A", value="Matter A"),
+                memo=dict(table=1, row=2, identity=dict(column=1, value="Matter A")),
+                fields=[field("rate", "rate", "D", 4)])
+
+    mismatch, = inspect(*paths, [rule])
+    assert mismatch["status"] == "mismatch"
+    assert [receipt["value"] for receipt in mismatch["checks"][0]["evidence"]] == ["425 bps", "-425 bps"]
+
+    path, memo = paths
+    with closing(load_workbook(path)) as workbook:
+        workbook["Register"]["D2"] = "-4.25%"
+        workbook.save(path)
+    match, = inspect(path, memo, [rule])
+    assert match["status"] == "verified"

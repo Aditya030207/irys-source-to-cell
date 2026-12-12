@@ -7,10 +7,18 @@ from decimal import Decimal, InvalidOperation
 from openpyxl.utils import get_column_letter
 
 
-_NUMBER = r"[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
-_BPS = re.compile(rf"(?<![\w.,])(?P<value>{_NUMBER})\s*(?P<unit>%|percent\b|bps?\b|basis points?\b)", re.I)
-_AMOUNT = re.compile(rf"(?:\$|\bUSD\s*)(?P<value>\s*{_NUMBER})(?!\d|[.,]\d)"
-                     r"(?:\s*(?P<scale>thousand|million|billion|[kmb])\b)?", re.I)
+_UNSIGNED_NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+_NUMBER = rf"[+−-]?{_UNSIGNED_NUMBER}"
+_BPS = re.compile(
+    rf"(?<![\d.,+−-])(?P<value>[+−-]\s*{_UNSIGNED_NUMBER}|(?<!\w){_UNSIGNED_NUMBER})"
+    r"\s*(?P<unit>%|percent\b|bps?\b|basis points?\b)", re.I,
+)
+_USD = r"(?:\$|\bUSD)"
+_AMOUNT_SCALE = r"(?:thousand|million|billion|[kmb])\b"
+_AMOUNT = re.compile(
+    rf"{_USD}\s*(?P<sign>[+−-])?\s*(?P<value>{_UNSIGNED_NUMBER})(?!\d|[.,]\d)"
+    rf"(?:\s*(?P<scale>{_AMOUNT_SCALE}))?", re.I,
+)
 _OPERATOR = r"<=|>=|≤|≥|<|>|=|does not exceed|no more than|at most|less than|at least|greater than"
 _MULTIPLE = re.compile(rf"(?<![\w.,])(?:(?P<operator>{_OPERATOR})\s*)?"
                        rf"(?P<value>{_NUMBER})\s*(?:[x×](?!\w)|(?::|\bto\b)\s*1(?:\.0+)?(?!\d|\.\d))", re.I)
@@ -20,8 +28,12 @@ _OPERATORS = {
 }
 _SCALES = {"k": 1000, "m": 1000000, "b": 1000000000}
 _STATUS_ORDER = ("mismatch", "missing", "unverified", "verified")
-_RANGE_START = re.compile(rf"{_NUMBER}\s*(?:%|bps?\b|[kmb]\b)?\s*(?:[–—-]|\bthrough\b|\bto\b)\s*$", re.I)
-_RANGE_END = re.compile(rf"^\s*(?:[–—-]|\bthrough\b|\bto\b)\s*{_NUMBER}", re.I)
+_RANGE_START = re.compile(rf"{_NUMBER}\s*(?:%|bps?\b|[kmb]\b)?\s*(?:[−–—-]|\bthrough\b|\bto\b)\s*$", re.I)
+_RANGE_END = re.compile(rf"^\s*(?:[−–—-]|\bthrough\b|\bto\b)\s*{_NUMBER}", re.I)
+_AMOUNT_RANGE_START = re.compile(rf"{_UNSIGNED_NUMBER}\s*(?:{_AMOUNT_SCALE})?\s*(?:[−–—-]|\bthrough\b|\bto\b)\s*$", re.I)
+_AMOUNT_RANGE_END = re.compile(
+    rf"^\s*(?:[−–—-]|\bthrough\b|\bto\b)\s*(?:{_USD}\s*)?[+−-]?\s*{_UNSIGNED_NUMBER}", re.I,
+)
 
 
 def _label(value):
@@ -50,16 +62,31 @@ def _number_candidates(cell, kind):
     text = _text(value)
     if kind == "bps":
         for match in _BPS.finditer(text):
-            if _RANGE_START.search(text[:match.start()]) or _RANGE_END.match(text[match.end():]):
+            literal = match["value"]
+            prefix, suffix = text[:match.start()], text[match.end():]
+            # A minus matched as part of the value can also be the range separator.
+            if literal.startswith(("-", "−")):
+                prefix += literal[0]
+            if _RANGE_START.search(prefix) or _RANGE_END.match(suffix):
                 continue
             scale = 100 if match["unit"].lower() in {"%", "percent"} else 1
-            yield _decimal(match["value"]) * scale, "", text[match.end():]
+            yield _decimal("".join(literal.split())) * scale, "", suffix
     elif kind == "usd":
         for match in _AMOUNT.finditer(text):
-            if _RANGE_START.search(text[:match.start()]) or _RANGE_END.match(text[match.end():]):
+            prefix, suffix = text[:match.start()].rstrip(), text[match.end():]
+            if _AMOUNT_RANGE_START.search(prefix) or _AMOUNT_RANGE_END.match(suffix):
                 continue
+            leading_sign = prefix[-1] if prefix.endswith(("+", "-", "−")) else ""
+            inner_sign = match["sign"] or ""
+            sign = leading_sign or inner_sign
+            accounting = prefix.removesuffix(leading_sign).strip() == "(" and suffix.strip() == ")"
+            if (leading_sign and inner_sign) or (accounting and sign):
+                raise InvalidOperation("conflicting USD signs")
             scale = _SCALES.get((match["scale"] or "")[:1].lower(), 1)
-            yield _decimal(match["value"]) * scale, "", text[match.end():]
+            amount = _decimal(match["value"]) * scale
+            if accounting or sign in ("-", "−"):
+                amount = -amount
+            yield amount, "", suffix
     else:
         for match in _MULTIPLE.finditer(text):
             if _RANGE_START.search(text[:match.start()]) or _RANGE_END.match(text[match.end():]):
