@@ -26,6 +26,9 @@ def test_cli_blocks_the_published_dashboard_and_writes_a_review_report(tmp_path,
     first = tree.xpath("//article")[0].text_content()
     assert "Summary Dashboard!D28 reports 0" in first
     assert "Summary Dashboard!D25" in first
+    cards = tree.xpath("//article")
+    assert cards[0].xpath("boolean(.//details[@open])")
+    assert not cards[-1].xpath("boolean(.//details[@open])")
 
     args.workbook = DEMO / "lease/negotiation-priority-matrix.xlsx"
     args.checklist = DEMO / "checklists/lease.json"

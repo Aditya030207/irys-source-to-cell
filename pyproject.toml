@@ -1,7 +1,7 @@
 [project]
-name = "irys-stateful-swarms"
+name = "irys-source-to-cell"
 version = "0.1.0"
-description = "Swarm-based document analysis system for legal benchmarks."
+description = "Evidence-linked workbook verification and release checks built on Irys Stateful Swarms."
 requires-python = ">=3.12,<3.14"
 dependencies = [
     # LLM providers
@@ -28,6 +28,7 @@ dependencies = [
 ]
 
 [project.scripts]
+source-to-cell = "src.cli:main"
 irys = "src.cli:main"
 irys-stateful-swarms = "src.cli:main"
 irys-state = "src.mcp_server:main"

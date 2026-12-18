@@ -1,8 +1,48 @@
-# irys — stateful swarms
+# Irys Source to Cell
+
+**Check financial workbooks against their source documents before handoff.** Source to Cell extends [Irys Stateful Swarms](https://github.com/dl1683/irys-stateful-swarms) with evidence-linked cell verification, workbook release checks, and reviewable citation repair.
+
+[Watch the 83-second walkthrough](https://youtu.be/co0tsZRPrhA) · [Replay the offline demos](demo/workbook-cells/README.md) · [View the release-check guide](demo/workbook-cells/README.md#check-a-workbook-before-handoff)
+
+## What it checks
+
+- **Source-to-cell claims:** compare configured workbook cells with exact passages from source documents; flag missing, conflicting, misplaced, and unsupported values.
+- **Release checklists:** verify required findings, recalculate explicit dashboard ranges, and compare selected workbook fields with a companion memo.
+- **Reviewable repair:** preview a citation correction, inspect the evidence, approve the exact edit, then replay the saved receipt against the result.
+- **Offline regression cases:** replay controlled column swaps, omissions, and citation errors without an API key.
+
+### Reproduce the demos
+
+Use Python 3.12 or 3.13 from the repository root:
+
+```sh
+python -m pip install -e .
+python -m scripts.demo_workbook_cells
+python -m scripts.demo_workbook_audit
+source-to-cell audit-workbook demo/workbook-cells/release-comparison.xlsx \
+  --checklist demo/workbook-cells/checklists/banking-release.json \
+  --html /tmp/source-to-cell-review.html
+```
+
+Both demos run locally without model API calls. The [demo guide](demo/workbook-cells/README.md) includes the exact CLI commands and portable fixtures.
+
+### What the published cases show
+
+- The upstream presence checker finds all four expected terms after two pairs of comparison cells are swapped; Source to Cell reports all four wrong cell roles.
+- In the published release workbook, dashboard cells report 0 vs. 3 and 64 vs. 61 when compared with their configured detail rows.
+- A deleted required finding is still missed by the existing duration check and caught by the release checklist. A lease citation can be previewed, repaired, and replayed with its evidence receipt.
+
+These are scoped examples, not a claim that every workbook cell or every contract risk is checked. The verifier evaluates the configured rules and supported source patterns; unresolved evidence remains marked for review. See the [case guide and limitations](demo/workbook-cells/README.md) for scope details.
+
+## Built on Irys Stateful Swarms
+
+This repository is based on upstream commit [`df49048`](https://github.com/dl1683/irys-stateful-swarms/tree/df4904836f9132288ecc110192798d59ab00f943). Source to Cell adds deterministic checks around the swarm's document analysis: it tests the saved workbook against source evidence and explicit release rules, then blocks handoff when a configured check is missing, mismatched, or unresolved. The upstream swarm remains the analysis engine; the workbook verifier is the added contribution in this repository.
+
+The benchmark results below describe the upstream Stateful Swarms project. They are included as background on the base system, not as measurements of Source to Cell.
+
+## About the upstream Stateful Swarms project
 
 **The #1 all-pass rate on [Harvey LAB](https://github.com/harveyai/harvey-labs). No fine-tuning — just Gemini 3.7 Flash (no thinking) and a coordination architecture that makes cheap models outperform expensive ones.**
-
-Try the [offline source-to-cell verifier demo](demo/workbook-cells/README.md) to trace a reported contract duration to its original document and detect swapped comparison cells. The demo also repairs a published lease citation, rechecks prior reviews and replays both failures offline. The [workbook release check](demo/workbook-cells/README.md#check-a-workbook-before-handoff) catches missing required findings, unreconciled dashboard totals and disagreements with a companion memo.
 
 ## At a glance
 

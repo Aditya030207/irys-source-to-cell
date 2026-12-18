@@ -130,7 +130,12 @@ def _evidence(item: dict) -> str:
                         f"<dt>Observed</dt><dd>{_show(item['observed'])}</dd>")
     if item.get("reason"):
         lines.append(f"<dt>Source check</dt><dd>{_show(item['reason'])}</dd>")
-    return f"<details><summary>Evidence and values</summary><dl>{''.join(lines)}</dl></details>" if lines else ""
+    if not lines:
+        return ""
+    # Put the reviewer directly on the evidence that blocks release. Verified
+    # rows stay compact so a passing report remains easy to scan.
+    expanded = " open" if item.get("status") in {"mismatch", "missing", "unverified"} else ""
+    return f"<details{expanded}><summary>Evidence and values</summary><dl>{''.join(lines)}</dl></details>"
 
 
 def render_html(report: dict) -> str:

@@ -19,8 +19,8 @@ The verifier derives the values from the three original DOCX files. The test sui
 ## Check a saved workbook
 
 ```sh
-irys verify-workbook examples/compare-credit-agreement-to-commitment-letter/output/deviation-report.xlsx --docs demo/workbook-cells/documents
-irys verify-workbook demo/workbook-cells/release-comparison.xlsx --docs demo/workbook-cells/documents --json
+source-to-cell verify-workbook examples/compare-credit-agreement-to-commitment-letter/output/deviation-report.xlsx --docs demo/workbook-cells/documents
+source-to-cell verify-workbook demo/workbook-cells/release-comparison.xlsx --docs demo/workbook-cells/documents --json
 ```
 
 The command exits with 0 when every scoped check verifies, 1 when a source contradicts a cell, and 2 when evidence or scope is insufficient. On ordinary Irys task runs, generated XLSX files are checked immediately after writing. Review the summary in `status.json` and the evidence in `swarm/workbook_cell_trace.json`. A completed generation can contain a mismatched workbook.
@@ -31,7 +31,7 @@ Pass a versioned checklist to `audit-workbook` to verify required findings and s
 
 ```sh
 audit_dir=$(mktemp -d)
-irys audit-workbook demo/workbook-cells/release-comparison.xlsx \
+source-to-cell audit-workbook demo/workbook-cells/release-comparison.xlsx \
   --checklist demo/workbook-cells/checklists/banking-release.json \
   --docs demo/workbook-cells/documents --html "$audit_dir/banking.html"
 ```
@@ -42,7 +42,7 @@ Check a finished XLSX against its companion DOCX by passing a checklist that sel
 
 ```sh
 example=examples/compare-credit-agreement-to-commitment-letter/output
-irys audit-workbook "$example/deviation-report.xlsx" \
+source-to-cell audit-workbook "$example/deviation-report.xlsx" \
   --memo "$example/executive-summary.docx" \
   --checklist demo/workbook-cells/checklists/banking-memo.json \
   --html "$audit_dir/memo.html"
@@ -76,7 +76,7 @@ lease=demo/workbook-cells/lease
 book="$lease/negotiation-priority-matrix.xlsx"
 cell='Key Economic Variance Analysis!B16'
 review_lease() {
-  irys review-workbook "$1" "$book" --docs "$lease/documents" --cell "$cell" \
+  source-to-cell review-workbook "$1" "$book" --docs "$lease/documents" --cell "$cell" \
     --reference landlord-second-draft-lease.docx "${@:2}"
 }
 ```
@@ -90,26 +90,26 @@ cat "$review_dir/preview.json"
 token=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["token"])' "$review_dir/preview.json")
 review_lease approve --out "$review_dir/receipt.json"
 review_lease apply --token "$token" --out "$review_dir/repaired.xlsx"
-irys review-workbook changes "$review_dir/repaired.xlsx" --docs "$lease/documents" --receipt "$review_dir/receipt.json"
+source-to-cell review-workbook changes "$review_dir/repaired.xlsx" --docs "$lease/documents" --receipt "$review_dir/receipt.json"
 ```
 
 The last command exits 1 because the prior review now describes an edited cell. Pass a directory of receipts to check several cells together. An edit to a supporting passage or a precedence clause can also reopen a review.
 
 ### Inspect the writer and blackboard
 
-`irys review-workbook trace WORKBOOK --docs DOCUMENTS --cell 'Sheet!A1' --lineage RUN/swarm/workbook_lineage.json` shows the source evidence, writer input line, saved value, and any blackboard IDs cited during synthesis. The lineage file is bound to the saved workbook by SHA-256. Missing or duplicate entry IDs are labeled. For an older run, use its final blackboard snapshot to inspect candidate matches by document and value.
+`source-to-cell review-workbook trace WORKBOOK --docs DOCUMENTS --cell 'Sheet!A1' --lineage RUN/swarm/workbook_lineage.json` shows the source evidence, writer input line, saved value, and any blackboard IDs cited during synthesis. The lineage file is bound to the saved workbook by SHA-256. Missing or duplicate entry IDs are labeled. For an older run, use its final blackboard snapshot to inspect candidate matches by document and value.
 
 ```sh
 example=examples/compare-credit-agreement-to-commitment-letter
-irys review-workbook trace "$example/output/deviation-report.xlsx" --docs demo/workbook-cells/documents \
+source-to-cell review-workbook trace "$example/output/deviation-report.xlsx" --docs demo/workbook-cells/documents \
   --cell 'Deviation Register!E3' --snapshot "$example/swarm/blackboard_iter_12_final.json"
 ```
 
 ### Replay a finding offline
 
 ```sh
-irys review-workbook replay demo/workbook-cells/cases/lease-citation.zip
-irys review-workbook replay demo/workbook-cells/cases/swapped-column.zip
+source-to-cell review-workbook replay demo/workbook-cells/cases/lease-citation.zip
+source-to-cell review-workbook replay demo/workbook-cells/cases/swapped-column.zip
 ```
 
 The first case preserves the published lease error. The second uses the deliberate banking column swap described above. Each ZIP contains the workbook, supported source files and the expected result for one cell. Replay exits 0 when it reproduces the finding, including its evidence, and 1 when the result differs. To capture the lease case yourself, run `review_lease capture --out "$review_dir/lease-case.zip"`.
