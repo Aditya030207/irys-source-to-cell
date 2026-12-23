@@ -72,3 +72,16 @@ def test_dashboard_rejects_range_that_includes_the_total(dashboard):
     with closing(load_workbook(dashboard, read_only=True)) as book:
         finding, = check_dashboard(book, [check])
     assert finding["status"] == "unverified"
+
+
+@pytest.mark.parametrize("scope", ["B2:B2", "B3:B3"])
+def test_dashboard_cannot_verify_a_total_with_an_omitted_detail_row(dashboard, scope):
+    with closing(load_workbook(dashboard)) as book:
+        book.active["B4"] = "0.1" if scope == "B2:B2" else "0.2"
+        book.save(dashboard)
+    check = rule("B", "Amount", sheet="Totals", header_row=1, target_row=4)
+    check["range"] = scope
+    with closing(load_workbook(dashboard, read_only=True)) as book:
+        finding, = check_dashboard(book, [check])
+    assert finding["status"] == "unverified"
+    assert finding["message"] == "The detail range must include every row between the header and total"

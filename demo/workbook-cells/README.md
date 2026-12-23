@@ -56,7 +56,7 @@ The command exits 0 when every configured check verifies, 1 for an omission, mis
 
 - Use `version: 1` and give each rule a unique `id`. The supported groups are `requirements`, `dashboard` and `memo`.
 - A required finding names a worksheet, a row label under a named header, and the fields to check under their own headers. Heading and row label comparison ignores case, punctuation and spacing. A uniquely identifiable row can move without changing the result. Field types include literal text, basis points, USD amounts and leverage multiples. An explicit multiple can require an operator such as `<=`. A numeric qualifier can require a phrase immediately after the value. Literal wording checks use configured phrases, so model paraphrases may require a checklist update.
-- A dashboard rule names a target cell, an explicit one-column detail range, and the expected header. An optional label pins the total row. Formulas, missing cells and unclear scopes require review.
+- A dashboard rule names a target cell, an explicit one-column detail range, and the expected header. The range must cover every row between the header and total. An optional label pins the total row. Formulas, missing cells and unclear scopes require review.
 - A memo rule pins the workbook and memo locations and verifies the selected issue labels before comparing the named fields. Supported fields include rates, amounts, durations, severity and explicit direction labels. Adding rows to the memo or moving a selected workbook memo row may require updating these locators. The report covers the selected passages and fields.
 
 ### Run the regression demo

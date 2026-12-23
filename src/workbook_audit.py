@@ -2,6 +2,7 @@
 from collections import Counter
 from contextlib import closing
 from html import escape
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import sys
@@ -68,6 +69,17 @@ def audit_workbook(workbook: Path, checklist: dict, *, memo: Path | None = None,
     if docs is not None and not docs.is_dir():
         raise ValueError("--docs must be a directory containing source documents")
 
+    inputs = []
+    for role, path in (("Workbook", workbook), ("Memo", memo)):
+        if path is not None:
+            with path.open("rb") as stream:
+                digest = file_digest(stream, "sha256").hexdigest()
+            inputs.append({"role": role, "name": path.name, "sha256": digest})
+    configuration = json.dumps(checklist, sort_keys=True, ensure_ascii=False,
+                               separators=(",", ":")).encode("utf-8")
+    inputs.append({"role": "Checklist", "name": "Configured release rules",
+                   "sha256": sha256(configuration).hexdigest()})
+
     with closing(load_workbook(workbook, read_only=True, data_only=False)) as book:
         required = check_requirements(book, checklist.get("requirements", []))
         dashboard = check_dashboard(book, checklist.get("dashboard", []))
@@ -98,6 +110,7 @@ def audit_workbook(workbook: Path, checklist: dict, *, memo: Path | None = None,
         "counts": {status: counts[status] for status in STATUSES},
         "other_comparison_rows": extra_rows,
         "findings": findings,
+        "inputs": inputs,
     }
 
 
@@ -156,6 +169,14 @@ def render_html(report: dict) -> str:
     if report["other_comparison_rows"] is not None:
         scope += f" The source checker saw {report['other_comparison_rows']} other comparison rows outside its scope."
     decision = "Checks passed" if report["status"] == "passed" else "Release blocked"
+    inputs = "".join(
+        f"<dt>{_show(item['role'])} · {_show(item['name'])}</dt><dd><code>{_show(item['sha256'])}</code></dd>"
+        for item in report.get("inputs", [])
+    )
+    receipt = ("<details><summary>Input fingerprints</summary>"
+               "<p>SHA-256 identifies the workbook and memo bytes and the normalized checklist. "
+               "Source documents are outside this receipt. These values identify inputs and do not certify accuracy.</p>"
+               f"<dl>{inputs}</dl></details>") if inputs else ""
     return f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -186,7 +207,7 @@ dd {{ margin: 0 0 10px; white-space: pre-wrap; }}
 </style>
 <header><p>Workbook release check</p><h1>{decision}</h1><p>{escape(report['workbook'])}{memo}</p>
 <ul>{metrics}</ul><p>{scope}</p></header>
-<main>{''.join(cards)}</main>
+<main>{receipt}{''.join(cards)}</main>
 </html>
 """
 
