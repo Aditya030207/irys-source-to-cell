@@ -59,6 +59,20 @@ The command exits 0 when every configured check verifies, 1 for an omission, mis
 - A dashboard rule names a target cell, an explicit one-column detail range, and the expected header. The range must cover every row between the header and total. An optional label pins the total row. Formulas, missing cells and unclear scopes require review.
 - A memo rule pins the workbook and memo locations and verifies the selected issue labels before comparing the named fields. Supported fields include rates, amounts, durations, severity and explicit direction labels. Adding rows to the memo or moving a selected workbook memo row may require updating these locators. The report covers the selected passages and fields.
 
+### Compare release checks across runs
+
+Save an audit JSON report, then pass it as the baseline for the next run. Use the same checklist ids to track each finding.
+
+```sh
+source-to-cell audit-workbook demo/workbook-cells/release-comparison.xlsx \
+  --checklist demo/workbook-cells/checklists/banking-release.json --json > /tmp/release-baseline.json
+source-to-cell audit-workbook demo/workbook-cells/release-comparison.xlsx \
+  --checklist demo/workbook-cells/checklists/banking-release.json \
+  --baseline /tmp/release-baseline.json --html /tmp/release-comparison.html --json
+```
+
+The published workbook exits 1 because it contains blocking totals. Identical reruns show no new or resolved blockers. After editing the workbook, the comparison lists new, resolved and changed blockers. Removed checks remain visible for scope review. Every current check still contributes to the release decision. Renamed ids appear as removed and added checks. Automatically numbered source checks require a stable source-check order.
+
 ### Run the regression demo
 
 ```sh

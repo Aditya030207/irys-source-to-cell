@@ -120,6 +120,38 @@ def _show(value) -> str:
     return "" if value is None else escape(str(value))
 
 
+def compare_reports(current: dict, baseline: dict) -> dict:
+    """Compare declared checks without counting deleted rules as fixes."""
+    def indexed(report):
+        if not isinstance(report, dict) or not isinstance(report.get("findings"), list):
+            raise ValueError("A baseline must be an audit JSON report containing findings")
+        result = {}
+        for item in report["findings"]:
+            if not isinstance(item, dict) or item.get("status") not in STATUSES:
+                raise ValueError("Baseline findings need a recognized status")
+            key = (item.get("category"), item.get("id"))
+            if any(not isinstance(value, str) or not value for value in key) or key in result:
+                raise ValueError("Baseline findings need unique category and id pairs")
+            result[key] = item
+        return result
+
+    before, after = indexed(baseline), indexed(current)
+    delta = {name: [] for name in ("new_blockers", "resolved_blockers", "changed_blockers", "removed_checks")}
+    delta["unchanged_checks"] = 0
+    for key, item in after.items():
+        old = before.get(key)
+        if item["status"] != "verified" and (old is None or old["status"] == "verified"):
+            delta["new_blockers"].append(item)
+        elif old is not None and old["status"] != "verified" and item["status"] == "verified":
+            delta["resolved_blockers"].append(item)
+        elif old is not None and item != old and item["status"] != "verified":
+            delta["changed_blockers"].append(item)
+        elif item == old:
+            delta["unchanged_checks"] += 1
+    delta["removed_checks"] = [item for key, item in before.items() if key not in after]
+    return delta
+
+
 def _evidence(item: dict) -> str:
     lines = []
     for field in item.get("fields", []):
@@ -177,6 +209,20 @@ def render_html(report: dict) -> str:
                "<p>SHA-256 identifies the workbook and memo bytes and the normalized checklist. "
                "Source documents are outside this receipt. These values identify inputs and do not certify accuracy.</p>"
                f"<dl>{inputs}</dl></details>") if inputs else ""
+    comparison = ""
+    if "comparison" in report:
+        delta = report["comparison"]
+        labels = {"new_blockers": "New blockers", "resolved_blockers": "Resolved blockers",
+                  "changed_blockers": "Changed blockers", "removed_checks": "Removed checks"}
+        sections = []
+        for key, label in labels.items():
+            rows = "".join(f"<li>{_show(item['category'])} · {_show(item['id'])} · "
+                           f"{_show(item.get('message', ''))}</li>" for item in delta[key])
+            sections.append(f"<h3>{label} ({len(delta[key])})</h3><ol>{rows}</ol>")
+        comparison = ("<article><h2>Changes since baseline</h2>"
+                      "<p>Checks match by category and id. Removed checks require review. "
+                      "The release decision still uses every current check.</p>"
+                      + "".join(sections) + "</article>")
     return f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -207,7 +253,7 @@ dd {{ margin: 0 0 10px; white-space: pre-wrap; }}
 </style>
 <header><p>Workbook release check</p><h1>{decision}</h1><p>{escape(report['workbook'])}{memo}</p>
 <ul>{metrics}</ul><p>{scope}</p></header>
-<main>{receipt}{''.join(cards)}</main>
+<main>{comparison}{receipt}{''.join(cards)}</main>
 </html>
 """
 
@@ -221,12 +267,16 @@ def add_command(sub) -> None:
     parser.add_argument("--reference", help="Source filename for section-heading checks")
     parser.add_argument("--html", type=Path, help="Write a new offline HTML review report")
     parser.add_argument("--json", action="store_true", help="Print structured findings")
+    parser.add_argument("--baseline", type=Path, help="Compare findings with a prior audit JSON report")
 
 
 def main(args) -> int:
     try:
         report = audit_workbook(args.workbook, read_checklist(args.checklist), memo=args.memo,
                                 docs=args.docs, reference=args.reference)
+        if getattr(args, "baseline", None) is not None:
+            baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+            report["comparison"] = compare_reports(report, baseline)
         if args.html:
             publish(args.html, lambda staged: staged.write_text(render_html(report), encoding="utf-8"))
     except (OSError, BadZipFile, InvalidFileException, PackageNotFoundError, ParseError,
