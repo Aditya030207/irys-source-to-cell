@@ -63,6 +63,10 @@ The command exits 0 when every configured check verifies, 1 for an omission, mis
 
 Save an audit JSON report, then pass it as the baseline for the next run. Use the same checklist ids to track each finding.
 
+Comparison also checks the saved checklist fingerprints. If the rules changed, terminal and HTML reports warn that resolved findings may reflect changed rules. JSON exposes `checklist_changed` as true, false, or null when either report lacks a usable checklist fingerprint. A matching check id alone does not establish that its rules stayed the same.
+
+With `--baseline`, the plain terminal output includes change counts and the affected check ids, including removed checks. Newly added checks appear in an added-checks list even when they pass. A newly added failing check also appears among new blockers. JSON and HTML include the same scope additions. Use `--json` for structured output or `--html` for the offline review page.
+
 ```sh
 source-to-cell audit-workbook demo/workbook-cells/release-comparison.xlsx \
   --checklist demo/workbook-cells/checklists/banking-release.json --json > /tmp/release-baseline.json

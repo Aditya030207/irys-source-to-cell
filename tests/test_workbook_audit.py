@@ -89,7 +89,21 @@ def test_baseline_comparison_tracks_repairs_new_failures_and_removed_rules(tmp_p
     assert [item["id"] for item in delta["resolved_blockers"]] == ["borrower-favorable-total"]
     assert [item["id"] for item in delta["removed_checks"]] == ["conforming-total"]
     assert delta["unchanged_checks"] == 5
+    assert delta["checklist_changed"] is True
     assert "Removed checks (1)" in html.parse(str(output)).getroot().text_content()
+    assert "Resolved findings may reflect changed rules" in output.read_text()
+
+    args.json = False
+    args.html = None
+    assert main(args) == 1
+    terminal = capsys.readouterr().out
+    assert "New blockers (1)\n  Dashboard total | lender-favorable-total" in terminal
+    assert "Resolved blockers (1)\n  Dashboard total | borrower-favorable-total" in terminal
+    assert "Removed checks (1)\n  Dashboard total | conforming-total" in terminal
+    assert "Changed blockers (0)" in terminal
+    assert "Unchanged checks (5)" in terminal
+    assert "Added checks (0)" in terminal
+    assert "Resolved findings may reflect changed rules" in terminal
 
 
 @pytest.mark.parametrize("baseline", [{}, {"findings": [{}]}, {"findings": [
@@ -107,3 +121,31 @@ def test_baseline_comparison_keeps_existing_blockers_visible():
     delta = compare_reports({"findings": [new]}, {"findings": [old]})
     assert delta["changed_blockers"] == [new]
     assert not delta["resolved_blockers"]
+
+
+def test_baseline_comparison_reports_passing_and_failing_scope_additions():
+    passing = {"category": "Required finding", "id": "added-pass", "status": "verified",
+               "message": "New requirement verified", "locations": []}
+    failing = {**passing, "id": "added-fail", "status": "missing", "message": "New requirement missing"}
+    current = {"findings": [passing, failing]}
+    delta = compare_reports(current, {"findings": []})
+    assert delta["added_checks"] == [passing, failing]
+    assert delta["new_blockers"] == [failing]
+    assert delta["unchanged_checks"] == 0
+    assert not delta["resolved_blockers"]
+    report = {**current, "comparison": delta, "counts": {status: 0 for status in
+              ("mismatch", "missing", "unverified", "verified")}, "status": "blocked",
+              "memo": None, "workbook": "new.xlsx", "other_comparison_rows": None}
+    text = html.fromstring(render_html(report)).text_content()
+    assert "Added checks (2)" in text
+    assert "New requirement verified" in text
+
+
+@pytest.mark.parametrize(("before", "after", "changed"), [
+    ("a" * 64, "a" * 64, False), ("a" * 64, "b" * 64, True),
+    (None, "a" * 64, None), ("a" * 64, None, None),
+])
+def test_comparison_distinguishes_same_changed_and_unknown_checklists(before, after, changed):
+    def report(digest):
+        return {"findings": [], "inputs": [{"role": "Checklist", "sha256": digest}] if digest else []}
+    assert compare_reports(report(after), report(before))["checklist_changed"] is changed

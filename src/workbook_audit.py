@@ -136,10 +136,13 @@ def compare_reports(current: dict, baseline: dict) -> dict:
         return result
 
     before, after = indexed(baseline), indexed(current)
-    delta = {name: [] for name in ("new_blockers", "resolved_blockers", "changed_blockers", "removed_checks")}
+    delta = {name: [] for name in ("new_blockers", "resolved_blockers", "changed_blockers",
+                                  "removed_checks", "added_checks")}
     delta["unchanged_checks"] = 0
     for key, item in after.items():
         old = before.get(key)
+        if old is None:
+            delta["added_checks"].append(item)
         if item["status"] != "verified" and (old is None or old["status"] == "verified"):
             delta["new_blockers"].append(item)
         elif old is not None and old["status"] != "verified" and item["status"] == "verified":
@@ -149,6 +152,19 @@ def compare_reports(current: dict, baseline: dict) -> dict:
         elif item == old:
             delta["unchanged_checks"] += 1
     delta["removed_checks"] = [item for key, item in before.items() if key not in after]
+    def checklist_digest(report):
+        inputs = report.get("inputs", [])
+        if not isinstance(inputs, list):
+            return None
+        matches = [item.get("sha256") for item in inputs
+                   if isinstance(item, dict) and item.get("role") == "Checklist"]
+        if len(matches) == 1 and isinstance(matches[0], str) and len(matches[0]) == 64:
+            return matches[0]
+        return None
+
+    previous_digest, current_digest = checklist_digest(baseline), checklist_digest(current)
+    delta["checklist_changed"] = (previous_digest != current_digest
+                                  if previous_digest and current_digest else None)
     return delta
 
 
@@ -213,13 +229,17 @@ def render_html(report: dict) -> str:
     if "comparison" in report:
         delta = report["comparison"]
         labels = {"new_blockers": "New blockers", "resolved_blockers": "Resolved blockers",
-                  "changed_blockers": "Changed blockers", "removed_checks": "Removed checks"}
+                  "changed_blockers": "Changed blockers", "removed_checks": "Removed checks",
+                  "added_checks": "Added checks"}
         sections = []
         for key, label in labels.items():
             rows = "".join(f"<li>{_show(item['category'])} · {_show(item['id'])} · "
                            f"{_show(item.get('message', ''))}</li>" for item in delta[key])
             sections.append(f"<h3>{label} ({len(delta[key])})</h3><ol>{rows}</ol>")
-        comparison = ("<article><h2>Changes since baseline</h2>"
+        warning = ("<p class='badge unverified'>Checklist changed. Resolved findings may reflect changed rules. "
+                   "Review the checklist before claiming a repair.</p>"
+                   if delta.get("checklist_changed") is True else "")
+        comparison = (f"<article><h2>Changes since baseline</h2>{warning}"
                       "<p>Checks match by category and id. Removed checks require review. "
                       "The release decision still uses every current check.</p>"
                       + "".join(sections) + "</article>")
@@ -287,6 +307,19 @@ def main(args) -> int:
         print(json.dumps(report, indent=2, ensure_ascii=False, default=str))
     else:
         print(f"{report['workbook']} · {report['status']}")
+        if "comparison" in report:
+            print("Changes since baseline")
+            if report["comparison"].get("checklist_changed") is True:
+                print("Checklist changed. Resolved findings may reflect changed rules. Review the checklist before claiming a repair.")
+            labels = {"new_blockers": "New blockers", "resolved_blockers": "Resolved blockers",
+                      "changed_blockers": "Changed blockers", "removed_checks": "Removed checks",
+                      "added_checks": "Added checks"}
+            for key, label in labels.items():
+                items = report["comparison"][key]
+                print(f"{label} ({len(items)})")
+                for item in items:
+                    print(f"  {item['category']} | {item['id']} | {item.get('message', '')}")
+            print(f"Unchanged checks ({report['comparison']['unchanged_checks']})")
         for item in report["findings"]:
             location = " · ".join(item["locations"])
             print(f"{STATUSES[item['status']]} | {item['id']} | {item['message']} | {location}")
