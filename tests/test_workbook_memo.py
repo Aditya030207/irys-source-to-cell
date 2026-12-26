@@ -161,3 +161,24 @@ def test_memo_rate_preserves_a_minus_sign(tmp_path, written):
         workbook.save(path)
     match, = inspect(path, memo, [rule])
     assert match["status"] == "verified"
+
+
+@pytest.mark.parametrize(("workbook_amount", "memo_amount", "status", "value"), [
+    ("USD − 50 million", "(USD 50 million)", "verified", "USD -50000000"),
+    ("$-50M", "$50 million", "mismatch", "$ -50000000"),
+    ("$50M", "($50 million)", "mismatch", "$ 50000000"),
+])
+def test_memo_amount_compares_explicit_negative_and_accounting_values(
+        tmp_path, workbook_amount, memo_amount, status, value):
+    path, memo = write_case(tmp_path, ["Matter A", "10 days", "Favors Lenders", memo_amount])
+    with closing(load_workbook(path)) as workbook:
+        workbook["Register"]["D2"] = workbook_amount
+        workbook.save(path)
+    rule = dict(id="matter-a", sheet="Register", row=2,
+                workbook_identity=dict(column="A", value="Matter A"),
+                memo=dict(table=1, row=2, identity=dict(column=1, value="Matter A")),
+                fields=[field("amount", "amount", "D", 4)])
+
+    result, = inspect(path, memo, [rule])
+    assert result["status"] == status
+    assert result["checks"][0]["evidence"][0]["value"] == value

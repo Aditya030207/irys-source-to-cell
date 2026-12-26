@@ -33,8 +33,7 @@ def _load_dotenv() -> None:
 def main():
     _load_dotenv()
     parser = argparse.ArgumentParser(
-        description="irys — stateful swarm document analysis",
-        prog="irys",
+        description="Irys Source to Cell — evidence-linked workbook verification built on Stateful Swarms",
     )
     sub = parser.add_subparsers(dest="command")
 

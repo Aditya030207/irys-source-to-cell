@@ -19,8 +19,8 @@ The verifier derives the values from the three original DOCX files. The test sui
 ## Check a saved workbook
 
 ```sh
-irys verify-workbook examples/compare-credit-agreement-to-commitment-letter/output/deviation-report.xlsx --docs demo/workbook-cells/documents
-irys verify-workbook demo/workbook-cells/release-comparison.xlsx --docs demo/workbook-cells/documents --json
+source-to-cell verify-workbook examples/compare-credit-agreement-to-commitment-letter/output/deviation-report.xlsx --docs demo/workbook-cells/documents
+source-to-cell verify-workbook demo/workbook-cells/release-comparison.xlsx --docs demo/workbook-cells/documents --json
 ```
 
 The command exits with 0 when every scoped check verifies, 1 when a source contradicts a cell, and 2 when evidence or scope is insufficient. On ordinary Irys task runs, generated XLSX files are checked immediately after writing. Review the summary in `status.json` and the evidence in `swarm/workbook_cell_trace.json`. A completed generation can contain a mismatched workbook.
@@ -31,7 +31,7 @@ Pass a versioned checklist to `audit-workbook` to verify required findings and s
 
 ```sh
 audit_dir=$(mktemp -d)
-irys audit-workbook demo/workbook-cells/release-comparison.xlsx \
+source-to-cell audit-workbook demo/workbook-cells/release-comparison.xlsx \
   --checklist demo/workbook-cells/checklists/banking-release.json \
   --docs demo/workbook-cells/documents --html "$audit_dir/banking.html"
 ```
@@ -42,7 +42,7 @@ Check a finished XLSX against its companion DOCX by passing a checklist that sel
 
 ```sh
 example=examples/compare-credit-agreement-to-commitment-letter/output
-irys audit-workbook "$example/deviation-report.xlsx" \
+source-to-cell audit-workbook "$example/deviation-report.xlsx" \
   --memo "$example/executive-summary.docx" \
   --checklist demo/workbook-cells/checklists/banking-memo.json \
   --html "$audit_dir/memo.html"
@@ -56,8 +56,26 @@ The command exits 0 when every configured check verifies, 1 for an omission, mis
 
 - Use `version: 1` and give each rule a unique `id`. The supported groups are `requirements`, `dashboard` and `memo`.
 - A required finding names a worksheet, a row label under a named header, and the fields to check under their own headers. Heading and row label comparison ignores case, punctuation and spacing. A uniquely identifiable row can move without changing the result. Field types include literal text, basis points, USD amounts and leverage multiples. An explicit multiple can require an operator such as `<=`. A numeric qualifier can require a phrase immediately after the value. Literal wording checks use configured phrases, so model paraphrases may require a checklist update.
-- A dashboard rule names a target cell, an explicit one-column detail range, and the expected header. An optional label pins the total row. Formulas, missing cells and unclear scopes require review.
+- A dashboard rule names a target cell, an explicit one-column detail range, and the expected header. The range must cover every row between the header and total. An optional label pins the total row. Formulas, missing cells and unclear scopes require review.
 - A memo rule pins the workbook and memo locations and verifies the selected issue labels before comparing the named fields. Supported fields include rates, amounts, durations, severity and explicit direction labels. Adding rows to the memo or moving a selected workbook memo row may require updating these locators. The report covers the selected passages and fields.
+
+### Compare release checks across runs
+
+Save an audit JSON report, then pass it as the baseline for the next run. Use the same checklist ids to track each finding.
+
+Comparison also checks the saved checklist fingerprints. If the rules changed, terminal and HTML reports warn that resolved findings may reflect changed rules. JSON exposes `checklist_changed` as true, false, or null when either report lacks a usable checklist fingerprint. A matching check id alone does not establish that its rules stayed the same.
+
+With `--baseline`, the plain terminal output includes change counts and the affected check ids, including removed checks. Newly added checks appear in an added-checks list even when they pass. A newly added failing check also appears among new blockers. JSON and HTML include the same scope additions. Use `--json` for structured output or `--html` for the offline review page.
+
+```sh
+source-to-cell audit-workbook demo/workbook-cells/release-comparison.xlsx \
+  --checklist demo/workbook-cells/checklists/banking-release.json --json > /tmp/release-baseline.json
+source-to-cell audit-workbook demo/workbook-cells/release-comparison.xlsx \
+  --checklist demo/workbook-cells/checklists/banking-release.json \
+  --baseline /tmp/release-baseline.json --html /tmp/release-comparison.html --json
+```
+
+The published workbook exits 1 because it contains blocking totals. Identical reruns show no new or resolved blockers. After editing the workbook, the comparison lists new, resolved and changed blockers. Removed checks remain visible for scope review. Every current check still contributes to the release decision. Renamed ids appear as removed and added checks. Automatically numbered source checks require a stable source-check order.
 
 ### Run the regression demo
 
@@ -76,7 +94,7 @@ lease=demo/workbook-cells/lease
 book="$lease/negotiation-priority-matrix.xlsx"
 cell='Key Economic Variance Analysis!B16'
 review_lease() {
-  irys review-workbook "$1" "$book" --docs "$lease/documents" --cell "$cell" \
+  source-to-cell review-workbook "$1" "$book" --docs "$lease/documents" --cell "$cell" \
     --reference landlord-second-draft-lease.docx "${@:2}"
 }
 ```
@@ -90,26 +108,26 @@ cat "$review_dir/preview.json"
 token=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["token"])' "$review_dir/preview.json")
 review_lease approve --out "$review_dir/receipt.json"
 review_lease apply --token "$token" --out "$review_dir/repaired.xlsx"
-irys review-workbook changes "$review_dir/repaired.xlsx" --docs "$lease/documents" --receipt "$review_dir/receipt.json"
+source-to-cell review-workbook changes "$review_dir/repaired.xlsx" --docs "$lease/documents" --receipt "$review_dir/receipt.json"
 ```
 
 The last command exits 1 because the prior review now describes an edited cell. Pass a directory of receipts to check several cells together. An edit to a supporting passage or a precedence clause can also reopen a review.
 
 ### Inspect the writer and blackboard
 
-`irys review-workbook trace WORKBOOK --docs DOCUMENTS --cell 'Sheet!A1' --lineage RUN/swarm/workbook_lineage.json` shows the source evidence, writer input line, saved value, and any blackboard IDs cited during synthesis. The lineage file is bound to the saved workbook by SHA-256. Missing or duplicate entry IDs are labeled. For an older run, use its final blackboard snapshot to inspect candidate matches by document and value.
+`source-to-cell review-workbook trace WORKBOOK --docs DOCUMENTS --cell 'Sheet!A1' --lineage RUN/swarm/workbook_lineage.json` shows the source evidence, writer input line, saved value, and any blackboard IDs cited during synthesis. The lineage file is bound to the saved workbook by SHA-256. Missing or duplicate entry IDs are labeled. For an older run, use its final blackboard snapshot to inspect candidate matches by document and value.
 
 ```sh
 example=examples/compare-credit-agreement-to-commitment-letter
-irys review-workbook trace "$example/output/deviation-report.xlsx" --docs demo/workbook-cells/documents \
+source-to-cell review-workbook trace "$example/output/deviation-report.xlsx" --docs demo/workbook-cells/documents \
   --cell 'Deviation Register!E3' --snapshot "$example/swarm/blackboard_iter_12_final.json"
 ```
 
 ### Replay a finding offline
 
 ```sh
-irys review-workbook replay demo/workbook-cells/cases/lease-citation.zip
-irys review-workbook replay demo/workbook-cells/cases/swapped-column.zip
+source-to-cell review-workbook replay demo/workbook-cells/cases/lease-citation.zip
+source-to-cell review-workbook replay demo/workbook-cells/cases/swapped-column.zip
 ```
 
 The first case preserves the published lease error. The second uses the deliberate banking column swap described above. Each ZIP contains the workbook, supported source files and the expected result for one cell. Replay exits 0 when it reproduces the finding, including its evidence, and 1 when the result differs. To capture the lease case yourself, run `review_lease capture --out "$review_dir/lease-case.zip"`.

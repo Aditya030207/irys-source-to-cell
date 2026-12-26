@@ -60,6 +60,8 @@ def _reconcile(workbook, rule, finding):
     if not (header_col == target_col == start_col == end_col
             and header_row < start_row <= end_row < target_row):
         raise ValueError("Use one column with the header above the detail range and the total below it")
+    if start_row != header_row + 1 or end_row != target_row - 1:
+        raise ValueError("The detail range must include every row between the header and total")
 
     sheet = workbook[name]
     _check_label(sheet, header, rule.get("header"))

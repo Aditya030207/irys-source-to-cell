@@ -16,8 +16,11 @@ _RATE = re.compile(
     r"\s*(%|bps?\b|basis points?\b)", re.I,
 )
 _RATE_RANGE = re.compile(r"\d\s*(?:%|bps)?\s*(?:[−–—-]|to\b|through\b)\s*\d", re.I)
-_AMOUNT = re.compile(r"(?P<currency>USD|EUR|GBP|INR|[$€£₹])\s*(?P<number>" + _DECIMAL
-                     + r")\s*(?P<scale>thousand|million|billion|[kmb])?(?![\w.])", re.I)
+_AMOUNT = re.compile(r"(?P<open>\()?\s*(?P<leading_sign>[+−-])?\s*"
+                     r"(?P<currency>USD|EUR|GBP|INR|[$€£₹])\s*"
+                     r"(?P<currency_sign>[+−-])?\s*(?P<number>" + _DECIMAL
+                     + r")\s*(?P<scale>thousand|million|billion|[kmb])?(?![\w.])"
+                     r"\s*(?P<close>\))?", re.I)
 _SCALES = {"": 1, "k": 1_000, "thousand": 1_000, "m": 1_000_000, "million": 1_000_000,
            "b": 1_000_000_000, "billion": 1_000_000_000}
 _SEVERITY = {"critical", "high", "medium", "low"}
@@ -73,8 +76,17 @@ def _typed(value, kind):
         return None
     if kind == "amount":
         if match := _AMOUNT.fullmatch(text.removesuffix(".")):
+            if bool(match["open"]) != bool(match["close"]):
+                return None
+            if match["leading_sign"] and match["currency_sign"]:
+                return None
+            if match["open"] and (match["leading_sign"] or match["currency_sign"]):
+                return None
             scale = (match["scale"] or "").lower()
-            return f"{match['currency'].upper()} {_decimal_text(_number(match['number']) * _SCALES[scale])}"
+            number = _number(match["number"]) * _SCALES[scale]
+            if match["open"] or match["leading_sign"] in {"-", "−"} or match["currency_sign"] in {"-", "−"}:
+                number = -number
+            return f"{match['currency'].upper()} {_decimal_text(number)}"
         return None
     if _AMBIGUOUS.search(text) or _RATE_RANGE.search(text):
         return None
